@@ -95,37 +95,46 @@ export const Features = () => <section className="features"><h2>Why use FileGram
 
 function Contact() {
   const [state, setState] = useState('idle');
-  // Set in .env (local) or the host's variables, then rebuild.
-  const key = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+  const [reason, setReason] = useState('');
+  const key = (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '').replace(/["'\s]/g, '');
+
   const submit = async event => {
     event.preventDefault();
-    const form = event.target, data = new FormData(form);
+    const form = event.target;
+    const data = new FormData(form);
+    if (!key) { setReason('the form key is missing on the server'); return setState('failed'); }
     data.append('access_key', key);
-    if (!key) return setState('setup');
     setState('sending');
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {method: 'POST', body: data, signal: AbortSignal.timeout(15000)});
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST', body: data, referrerPolicy: 'origin', signal: AbortSignal.timeout(20000),
+      });
       const result = await response.json();
-      if (!result.success) throw new Error();
-      form.reset(); setState('sent');
-    } catch { setState('failed'); }
+      if (!result.success) throw new Error(result.message || result.body?.message || `status ${response.status}`);
+      form.reset();
+      setState('sent');
+    } catch (error) {
+      setReason(error.message);
+      setState('failed');
+    }
   };
+
   if (state === 'sent') return <div className="mail thanks" role="status">
-    <div className="boom" aria-hidden="true">{Array.from({length: 40}, (_, i) => <i key={i} style={{'--r': `${i * 9}deg`, '--d': `${90 + (i % 4) * 40}px`, background: ['#3b82f6', '#22c55e', '#f59e0b', '#ec4899'][i % 4]}} />)}<b>✓</b></div>
-    <h2>Thank you!</h2><p>Your message was sent. We will read it soon.</p><button onClick={() => setState('idle')}>Send another message</button>
+    <h2>Thank you!</h2><p>Your message was sent.</p>
+    <button onClick={() => setState('idle')}>Send another message</button>
   </div>;
+
   return <form className="mail" onSubmit={submit}>
-    <h2>Send us a message</h2><p>Fields are all required.</p>
-    <label>Name<input name="name" placeholder="Your name" required maxLength={80} autoComplete="name" /></label>
-    <label>Email<input type="email" name="email" placeholder="you@example.com" required maxLength={120} autoComplete="email" /></label>
-    <label>Subject<input name="subject" placeholder="What is it about?" required maxLength={120} /></label>
-    <label>Message<textarea name="message" placeholder="Write your message (at least 10 characters)" required minLength={10} maxLength={3000} rows={5} /></label>
+    <h2>Send us a message</h2>
+    <label>Name<input name="name" required maxLength={80} autoComplete="name" /></label>
+    <label>Email<input type="email" name="email" required maxLength={120} autoComplete="email" /></label>
+    <label>Subject<input name="subject" required maxLength={120} /></label>
+    <label>Message<textarea name="message" required minLength={10} maxLength={3000} rows={5} /></label>
     <input type="checkbox" name="botcheck" hidden tabIndex={-1} />
     <button disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send message'}</button>
-    <p role="status">{state === 'setup' && 'FileGram email delivery isn’t set up yet, so this message was not sent.'}{state === 'sent' && 'Thanks, your message was sent.'}{state === 'failed' && 'Your message wasn’t sent. Check your connection and try again.'}</p>
+    <p role="status">{state === 'failed' && `Your message wasn’t sent: ${reason}`}</p>
   </form>;
 }
-
 const Cards = ({items, ordered}) => { const List = ordered ? 'ol' : 'ul'; return <List className={ordered ? 'cards steps' : 'cards'}>{items.map(([title, text, d]) => <li key={title}>{d && <div className="art"><Icon d={d} /></div>}<h3>{title}</h3><p>{text}</p></li>)}</List>; };
 
 const Legal = ({title, parts}) => <section className="legal"><h2>{title}</h2>{parts.map(([h, t]) => <div key={h}><h3>{h}</h3><p>{t}</p></div>)}</section>;
