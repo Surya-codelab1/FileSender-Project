@@ -103,18 +103,17 @@ function Contact() {
     const form = event.target;
     const data = new FormData(form);
     if (!key) { setReason('the form key is missing on the server'); return setState('failed'); }
-    data.append('access_key', key);
     setState('sending');
     try {
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST', body: data, referrerPolicy: 'origin', signal: AbortSignal.timeout(20000),
       });
       const result = await response.json();
-      if (!result.success) throw new Error(result.message || result.body?.message || `status ${response.status}`);
+      if (!result.success) throw new Error(result.message || `status ${response.status}`);
       form.reset();
       setState('sent');
     } catch (error) {
-      setReason(error.message);
+      setReason(error instanceof TypeError ? 'the browser blocked the request' : error.message);
       setState('failed');
     }
   };
@@ -124,7 +123,8 @@ function Contact() {
     <button onClick={() => setState('idle')}>Send another message</button>
   </div>;
 
-  return <form className="mail" onSubmit={submit}>
+  return <form className="mail" onSubmit={submit} action="https://api.web3forms.com/submit" method="POST" target="_blank">
+    <input type="hidden" name="access_key" value={key} />
     <h2>Send us a message</h2>
     <label>Name<input name="name" required maxLength={80} autoComplete="name" /></label>
     <label>Email<input type="email" name="email" required maxLength={120} autoComplete="email" /></label>
@@ -133,6 +133,7 @@ function Contact() {
     <input type="checkbox" name="botcheck" hidden tabIndex={-1} />
     <button disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send message'}</button>
     <p role="status">{state === 'failed' && `Your message wasn’t sent: ${reason}`}</p>
+    {state === 'failed' && <button type="button" onClick={e => { const f = e.currentTarget.form; if (f.reportValidity()) f.submit(); }}>Send in a new tab instead</button>}
   </form>;
 }
 const Cards = ({items, ordered}) => { const List = ordered ? 'ol' : 'ul'; return <List className={ordered ? 'cards steps' : 'cards'}>{items.map(([title, text, d]) => <li key={title}>{d && <div className="art"><Icon d={d} /></div>}<h3>{title}</h3><p>{text}</p></li>)}</List>; };
