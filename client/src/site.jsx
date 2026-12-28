@@ -55,8 +55,8 @@ export function Nav({page, onHome, onSend}) {
 
 export const Hero = ({children}) => <section className="hero">
   <div>
-   <h1>Move files <em>between<br className="mb" /> devices.</em><br className="mb" /> Simply.</h1>s
-    <p>Send photos, videos and documents with one QR scan. No cables, no sign-up.</p>
+   <h1>Move files <em>between<br className="mb" /> devices.</em><br className="mb" /> Simply.</h1>
+    <p>Send photos, videos and documents with <strong>one QR scan</strong>. <em>No cables, no sign-up.</em></p>
     {children}
     <p className="safe"><Icon d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5" /><span><b>Secure transfer</b><small> · Encrypted, and you approve every device</small></span></p>
   </div>
@@ -78,11 +78,7 @@ const HOW_ART = [
 
 export const HowTo = () => <section className="howto">
   <h2>How FileGram Works</h2><p className="sub">Transfer files in four simple steps.</p>
-  <ol className="how-grid">{STEPS.map(([title, text], i) => <li className="how-card" key={title}>
-    <span className="how-num">Step {i + 1}</span>
-    <svg className="how-art" viewBox="0 0 160 100" aria-hidden="true">{HOW_ART[i]}</svg>
-    <h3>{title}</h3><p>{text}</p>
-  </li>)}</ol>
+  <ol>{STEPS.map(([title, text, d], i) => <li key={title}><div className="art"><Icon d={d} /></div><b>Step {i + 1}</b><h3>{title}</h3><p>{text}</p></li>)}</ol>
 </section>;
 
 export const Faq = () => <section className="faq">
