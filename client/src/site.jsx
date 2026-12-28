@@ -55,7 +55,7 @@ export function Nav({page, onHome, onSend}) {
 
 export const Hero = ({children}) => <section className="hero">
   <div>
-    <h1>Move files <em>between devices.</em> Simply.</h1>
+   <h1>Move files <em>between<br className="mb" /> devices.</em><br className="mb" /> Simply.</h1>s
     <p>Send photos, videos and documents with one QR scan. No cables, no sign-up.</p>
     {children}
     <p className="safe"><Icon d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5" /><span><b>Secure transfer</b><small> · Encrypted, and you approve every device</small></span></p>
@@ -69,9 +69,20 @@ const STEPS = [
   ['Approve Connection', 'The sender sees the browser and system asking to join. Approve only your own device. The receiver then reviews the files and presses Accept & Receive.', 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5'],
   ['Transfer & Save', 'Keep both screens on. Watch live percentage and speed, pause if needed, then use Download or Save to Device on the receiver.', 'M12 4v11M7 10l5 5 5-5M5 20h14'],
 ];
+const HOW_ART = [
+  <><rect className="a2" x="34" y="20" width="56" height="70" rx="9" transform="rotate(-8 62 55)" /><rect className="a1" x="60" y="14" width="58" height="74" rx="9" /><path className="ln" d="M72 36h34M72 50h34M72 64h20" /><circle className="ok" cx="118" cy="78" r="15" /><path className="ln" d="M118 71v14M111 78h14" /></>,
+  <><rect className="a1" x="44" y="8" width="72" height="90" rx="14" /><rect className="paper" x="56" y="22" width="48" height="48" rx="6" /><path className="qr" d="M62 28h12v12H62zM86 28h12v12H86zM62 52h12v12H62zM86 52h5v5h-5zM93 59h5v5h-5z" /><path className="scan" d="M50 46h60" /><path className="ln" d="M70 84h20" /></>,
+  <><rect className="a2" x="14" y="26" width="58" height="44" rx="7" /><path className="st" d="M8 78h70" /><rect className="a2" x="108" y="18" width="34" height="66" rx="9" /><path className="a1" d="M82 26l24 9v18c0 16-11 25-24 30-13-5-24-14-24-30V35z" /><path className="ln" d="M71 53l8 8 15-16" /></>,
+  <><rect className="a2" x="30" y="66" width="100" height="24" rx="9" /><path className="a1" d="M70 10h20v28h16L80 64 54 38h16z" /><circle className="ok" cx="122" cy="34" r="14" /><path className="ln" d="M115 34l5 5 9-10M46 78h68" /></>,
+];
+
 export const HowTo = () => <section className="howto">
   <h2>How FileGram Works</h2><p className="sub">Transfer files in four simple steps.</p>
-  <ol>{STEPS.map(([title, text, d], i) => <li key={title}><div className="art"><Icon d={d} /></div><b>Step {i + 1}</b><h3>{title}</h3><p>{text}</p></li>)}</ol>
+  <ol className="how-grid">{STEPS.map(([title, text], i) => <li className="how-card" key={title}>
+    <span className="how-num">Step {i + 1}</span>
+    <svg className="how-art" viewBox="0 0 160 100" aria-hidden="true">{HOW_ART[i]}</svg>
+    <h3>{title}</h3><p>{text}</p>
+  </li>)}</ol>
 </section>;
 
 export const Faq = () => <section className="faq">
